@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>تحدي الأذكياء PRO | زياد عماد</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --gold: #d4af37; --bg: #010409; --neon: #facc15; }
+        * { box-sizing: border-box; font-family: 'Cairo', sans-serif; touch-action: manipulation; }
+        body { margin: 0; background: var(--bg); color: white; display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow: hidden; }
+        
+        #app { 
+            width: 95%; max-width: 480px; height: 92vh; 
+            border: 3px solid var(--gold); border-radius: 40px; 
+            background: rgba(0,0,0,0.95); padding: 25px; position: relative; 
+            display: flex; flex-direction: column; text-align: center;
+            box-shadow: 0 0 50px rgba(212,175,55,0.3);
+        }
+
+        .lion-logo { width: 110px; height: 110px; margin: 0 auto 10px; fill: var(--gold); filter: drop-shadow(0 0 10px var(--gold)); }
+        .owner-tag { color: var(--gold); font-weight: 900; font-size: 1.1rem; margin-bottom: 20px; display: block; }
+
+        input { width: 100%; padding: 18px; border-radius: 20px; border: 2px solid var(--gold); background: #111; color: #fff; text-align: center; font-size: 1.4rem; margin-bottom: 25px; outline: none; }
+        .btn-action { width: 100%; padding: 20px; background: linear-gradient(45deg, #d4af37, #facc15); border: none; border-radius: 60px; cursor: pointer; font-weight: 900; font-size: 1.8rem; color: #000; box-shadow: 0 10px 25px rgba(212,175,55,0.4); transition: 0.3s; }
+        .btn-action:active { transform: scale(0.95); }
+
+        .game-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; font-size: 1.2rem; color: var(--gold); }
+        #timer-ui { background: rgba(212,175,55,0.1); border: 1px solid var(--gold); padding: 2px 20px; border-radius: 30px; font-weight: 900; }
+        
+        .q-area { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; }
+        #question-txt { font-size: 1.6rem; font-weight: 900; color: #fff; margin-bottom: 30px; line-height: 1.4; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+        .opt-list { display: grid; grid-template-columns: 1fr; gap: 12px; }
+        .opt { background: #111; border: 1px solid #444; padding: 16px; border-radius: 15px; cursor: pointer; font-weight: 700; font-size: 1.3rem; transition: 0.2s; }
+        
+        .correct { background: #064e3b !important; border-color: #10b981 !important; box-shadow: 0 0 20px #10b981; }
+        .wrong { background: #7f1d1d !important; border-color: #ef4444 !important; box-shadow: 0 0 20px #ef4444; }
+
+        #cert-ui { background: #fff; color: #000; padding: 35px; border: 15px double var(--gold); border-radius: 25px; text-align: center; }
+        .final-name { font-size: 2.5rem; border-bottom: 3px solid #000; display: inline-block; margin: 15px 0; font-weight: 900; color: #000; }
+
+        .hidden { display: none !important; }
+        .no-click { pointer-events: none !important; }
+        .footer-credits { position: absolute; bottom: 15px; width: 100%; left: 0; text-align: center; font-size: 0.9rem; color: var(--gold); font-weight: 900; opacity: 0.8; }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <div id="intro">
+        <svg class="lion-logo" viewBox="0 0 512 512"><path d="M256 0C114.6 0 0 114.6 0 256s114.6 256 256 256 256-114.6 256-256S397.4 0 256 0zm0 464c-114.7 0-208-93.3-208-208S141.3 48 256 48s208 93.3 208 208-93.3 208-208 208zm-96-272c-17.7 0-32 14.3-32 32s14.3 32 32 32 32-14.3 32-32-14.3-32-32-32zm192 0c-17.7 0-32 14.3-32 32s14.3 32 32 32 32-14.3 32-32-14.3-32-32-32zm-96 160c-44.1 0-80-35.9-80-80h160c0 44.1-35.9 80-80 80z"/></svg>
+        <h1 style="color:var(--gold); font-size: 3.2rem; margin: 0;">تحدي الأذكياء</h1>
+        <span class="owner-tag">بواسطة: زياد عماد © 2026</span>
+        <input type="text" id="userName" placeholder="أدخل اسمك الثلاثي..." maxlength="25">
+        <button class="btn-action" onclick="start()">دخول التحدي ⚡</button>
+    </div>
+
+    <div id="game" class="hidden">
+        <div class="game-header">
+            <div id="hearts-ui">❤❤❤❤</div>
+            <div id="timer-ui">60</div>
+            <div>نقاط: <span id="score-ui">0</span></div>
+        </div>
+        <div class="q-area" id="clickableArea">
+            <div id="question-txt"></div>
+            <div id="options-box" class="opt-list"></div>
+        </div>
+        <div class="footer-credits">زياد عماد © 2026</div>
+    </div>
+
+    <div id="result" class="hidden">
+        <div id="cert-ui">
+            <h2 style="margin:0; color:#8b6d11; font-size: 1.8rem;">شهادة تميز وتفوق</h2>
+            <div id="final-name" class="final-name"></div>
+            <p style="font-size: 1.2rem;">اللقب المستحق: <br><span id="rank-ui" style="color: #1b4332; font-weight: 900; font-size: 1.5rem;"></span></p>
+            <p style="font-size: 0.9rem; margin-top:25px; border-top: 1px dashed #ccc; padding-top:15px;">بواسطة زياد عماد © 2026</p>
+        </div>
+        <button class="btn-action" style="margin-top:30px;" onclick="location.reload()">إعادة 🔄</button>
+    </div>
+</div>
+
+<script>
+    const originalBank = [
+        {q:"ما هو الغاز الذي يسمى بـ (غاز الضحك)؟", o:["الأكسجين","أكسيد النيتروز","الهيدروجين","ثاني أكسيد الكربون"], a:1},
+        {q:"من هو العالم الذي اكتشف الدورة الدموية الكبرى؟", o:["ابن سينا","ويليام هارفي","ابن النفيس","باستور"], a:1},
+        {q:"ما هي عاصمة اليابان؟", o:["بكين","سيول","طوكيو","بانكوك"], a:2},
+        {q:"كم عدد عظام جسم الإنسان البالغ؟", o:["206 عظمة","300 عظمة","150 عظمة","210 عظمة"], a:0},
+        {q:"ما هو أثقل كوكب في المجموعة الشمسية؟", o:["زحل","الأرض","المشتري","نبتون"], a:2},
+        {q:"أين تقع الأهرامات الثلاثة؟", o:["الأقصر","أسوان","الجيزة","الإسكندرية"], a:2},
+        {q:"ما هو الحيوان الذي يلقب بـ (سفينة الصحراء)؟", o:["الحصان","الجمل","الفيل","الأسد"], a:1},
+        {q:"ما هو أصلب مادة في الطبيعة؟", o:["الحديد","الماس","النحاس","الجرانيت"], a:1},
+        {q:"كم عدد ألوان علم مصر؟", o:["2","3","4","5"], a:1},
+        {q:"ما هو أكبر محيط في العالم؟", o:["الأطلسي","الهندي","الهادئ","المتجمد"], a:2},
+        {q:"من هو مخترع الهاتف؟", o:["أديسون","جراهام بيل","نيوتن","تسلا"], a:1},
+        {q:"ما هو الفيتامين الذي نحصل عليه من الشمس؟", o:["فيتامين أ","فيتامين سي","فيتامين د","فيتامين ب"], a:2},
+        {q:"ما هي لغة البرازيل الرسمية؟", o:["الإسبانية","الإنجليزية","البرتغالية","الفرنسية"], a:2},
+        {q:"كم عدد أسنان الإنسان البالغ؟", o:["28","30","32","34"], a:2},
+        {q:"ما هو الطائر الذي يضع أكبر بيضة؟", o:["النعامة","الصقر","البومة","النسر"], a:0},
+        {q:"ما هو كوكب (الأرض التوأم)؟", o:["المريخ","الزهرة","عطارد","المشتري"], a:1},
+        {q:"ما هو المعدن الذي يتميز بلونه الأصفر اللامع؟", o:["الفضة","النحاس","الذهب","الألومنيوم"], a:2},
+        {q:"في أي قارة تقع مصر؟", o:["آسيا","أوروبا","أفريقيا","أستراليا"], a:2},
+        {q:"ما هو أسرع كائن بحري؟", o:["القرش","الدولفين","سمكة الشراع","الحوت"], a:2},
+        {q:"كم دقيقة في الساعة؟", o:["50","60","70","80"], a:1}
+    ];
+
+    let bank = [];
+    let cur=0, score=0, lives=4, timerObj, timeLeft=60;
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    // محرك الأصوات المتطور (تصفيق + بوز)
+    function playSoundEffect(type) {
+        if (type === 'correct') {
+            // محاكاة التصفيق (ترددات عشوائية سريعة)
+            for(let i=0; i<15; i++) {
+                setTimeout(() => {
+                    const osc = audioCtx.createOscillator(); const g = audioCtx.createGain();
+                    osc.type = 'square'; osc.frequency.setValueAtTime(Math.random()*600+400, audioCtx.currentTime);
+                    g.gain.setValueAtTime(0.04, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+0.1);
+                    osc.connect(g); g.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime+0.1);
+                }, i * 40);
+            }
+        } else {
+            // صوت Buzz للإجابة الخاطئة
+            const osc = audioCtx.createOscillator(); const g = audioCtx.createGain();
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.3);
+            g.gain.setValueAtTime(0.1, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime+0.3);
+            osc.connect(g); g.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime+0.3);
+        }
+    }
+
+    function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function start() {
+        const name = document.getElementById('userName').value;
+        if(!name) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        bank = shuffle([...originalBank]);
+        document.getElementById('intro').classList.add('hidden');
+        document.getElementById('game').classList.remove('hidden');
+        renderQ();
+    }
+
+    function renderQ() {
+        if(cur >= bank.length || lives <= 0) return end();
+        timeLeft = 60; document.getElementById('clickableArea').classList.remove('no-click');
+        const q = bank[cur];
+        document.getElementById('question-txt').innerText = q.q;
+        const box = document.getElementById('options-box'); box.innerHTML = '';
+        q.o.forEach((t, i) => {
+            const b = document.createElement('div'); b.className = 'opt'; b.innerText = t;
+            b.onclick = () => check(i); box.appendChild(b);
+        });
+        clearInterval(timerObj);
+        timerObj = setInterval(() => {
+            timeLeft--; document.getElementById('timer-ui').innerText = timeLeft;
+            if(timeLeft <= 0) { lives--; playSoundEffect('wrong'); updateUI(); nextQ(); }
+        }, 1000);
+    }
+
+    function check(idx) {
+        clearInterval(timerObj);
+        document.getElementById('clickableArea').classList.add('no-click');
+        const ans = bank[cur].a;
+        const opts = document.getElementsByClassName('opt');
+        if(idx === ans) {
+            opts[idx].classList.add('correct'); score += 5; playSoundEffect('correct');
+        } else {
+            opts[idx].classList.add('wrong'); opts[ans].classList.add('correct');
+            lives--; playSoundEffect('wrong');
+        }
+        updateUI(); setTimeout(nextQ, 1000);
+    }
+
+    function updateUI() {
+        document.getElementById('score-ui').innerText = score;
+        document.getElementById('hearts-ui').innerText = "❤".repeat(Math.max(0, lives));
+    }
+
+    function nextQ() { cur++; renderQ(); }
+
+    function end() {
+        clearInterval(timerObj);
+        document.getElementById('game').classList.add('hidden');
+        document.getElementById('result').classList.remove('hidden');
+        document.getElementById('final-name').innerText = document.getElementById('userName').value;
+        document.getElementById('rank-ui').innerText = score >= 80 ? "خبير أسطوري 👑" : "بطل متميز ⭐";
+        playSoundEffect('correct');
+    }
+</script>
+</body>
+</html>
